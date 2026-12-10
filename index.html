@@ -112,16 +112,16 @@
     <div class="card">
       <h2>👥 Участники (<span id="hostCount">0</span>)</h2>
       <ul class="player-list" id="hostPlayerList"></ul>
-      <p class="hint" style="text-align:center; margin-bottom:15px;">Жеребьевка начнется автоматически, когда все сохранят желания.</p>
-      <button id="btnDraw">🎲 Провести жеребьевку вручную</button>
+      <p class="hint" style="text-align:center; margin-bottom:15px;">Подождите, пока все зайдут, и нажмите кнопку ниже.</p>
+      <button id="btnDraw" disabled>🎲 Провести жеребьевку</button>
     </div>
   </div>
 
   <div id="guestScreen" class="hidden">
     <div class="card" style="text-align: center;">
       <h2>⏳ Вы в комнате!</h2>
-      <p style="margin-bottom: 20px;">Ждем, когда все участники добавят желания...</p>
-      <div class="msg ok" style="background: rgba(60,255,120,0.12); color: #b0ffc8; border: 1px solid rgba(60,255,120,0.3);">Жеребьевка произойдет автоматически</div>
+      <p style="margin-bottom: 20px;">Ждем, когда организатор запустит жеребьевку...</p>
+      <div class="msg ok" style="background: rgba(60,255,120,0.12); color: #b0ffc8; border: 1px solid rgba(60,255,120,0.3);">Пожалуйста, не закрывайте вкладку</div>
     </div>
   </div>
 
@@ -169,6 +169,7 @@
   let myWishes = [];
   let roomListener = null;
 
+  // Декор
   const bulbs = $('bulbs'); for (let i = 0; i < 20; i++) { const b = document.createElement('div'); b.className = 'bulb'; bulbs.appendChild(b); }
   const snow = $('snow'); const flakes = ['❄', '❅', '❆', '✻', '✼', '❉'];
   for (let i = 0; i < 45; i++) { const f = document.createElement('div'); f.className = 'snowflake'; f.textContent = flakes[Math.floor(Math.random() * flakes.length)]; f.style.left = Math.random() * 100 + 'vw'; f.style.fontSize = (8 + Math.random() * 14) + 'px'; f.style.opacity = (0.3 + Math.random() * 0.6).toFixed(2); f.style.animationDuration = (6 + Math.random() * 10) + 's'; f.style.animationDelay = (Math.random() * 8) + 's'; snow.appendChild(f); }
@@ -207,6 +208,7 @@
     return wishes;
   }
 
+  // --- СОЗДАНИЕ КОМНАТЫ ---
   $('btnCreateRoom').addEventListener('click', () => {
     currentRoomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
     myToken = 'host_' + Math.random().toString(36).substring(2, 9);
@@ -218,6 +220,7 @@
     showScreen('detailsScreen');
   });
 
+  // --- ВХОД В КОМНАТУ ---
   $('btnJoinRoom').addEventListener('click', () => {
     const code = $('inputJoinCode').value.trim().toUpperCase();
     if (code.length < 4) return alert('Введите корректный код!');
@@ -231,6 +234,10 @@
     showScreen('detailsScreen');
   });
 
+  // --- КНОПКА ДОБАВИТЬ ЖЕЛАНИЕ ---
+  $('btnAddWish').addEventListener('click', () => addWishRow());
+
+  // --- ОТПРАВКА ДАННЫХ ---
   $('btnSubmitDetails').addEventListener('click', () => {
     myName = $('inputName').value.trim();
     myWishes = getWishesFromDOM();
@@ -258,6 +265,7 @@
     }).catch(e => alert('Ошибка базы данных: ' + e.message));
   });
 
+  // --- СЛУШАЕМ ИЗМЕНЕНИЯ В КОМНАТЕ ---
   function listenToRoom() {
     if (roomListener) db.ref('rooms/' + currentRoomCode).off('value', roomListener);
     
@@ -266,19 +274,19 @@
       if (!room) return;
 
       const participants = room.participants || {};
-      const pIds = Object.keys(participants);
       const pValues = Object.values(participants);
 
+      // Обновляем список у организатора
       if (localStorage.getItem('santa_role') === 'host' && !room.drawn) {
         $('hostCount').textContent = pValues.length;
         $('hostPlayerList').innerHTML = pValues.map(p => `<li>${escapeHtml(p.name)} <span style="color:#4dd0ff;">✓</span></li>`).join('');
+        
+        // Активируем кнопку, если зашло 3 и более человек
         $('btnDraw').disabled = pValues.length < 3;
+        $('btnDraw').textContent = pValues.length < 3 ? 'Нужно минимум 3 участника' : '🎲 Провести жеребьевку';
       }
 
-      if (!room.drawn && pValues.length >= 3 && pValues.every(p => p.saved)) {
-        performDraw(pIds, participants);
-      }
-
+      // Если жеребьевка уже проведена, показываем результат (если ты участник)
       if (room.drawn) {
         const myAssignment = room.assignments[myToken];
         if (myAssignment) {
@@ -295,6 +303,7 @@
     });
   }
 
+  // --- РУЧНАЯ ЖЕРЕБЬЕВКА (только для организатора) ---
   $('btnDraw').addEventListener('click', () => {
     db.ref('rooms/' + currentRoomCode + '/participants').once('value', snap => {
       const parts = snap.val();
@@ -302,12 +311,11 @@
       const pIds = Object.keys(parts);
       if (pIds.length < 3) return alert('Нужно минимум 3 участника!');
       
-      const updates = {};
-      pIds.forEach(id => { updates['rooms/' + currentRoomCode + '/participants/' + id + '/saved'] = true; });
-      db.ref().update(updates);
+      performDraw(pIds, parts);
     });
   });
 
+  // --- АЛГОРИТМ ЖЕРЕБЬЕВКИ ---
   function performDraw(pIds, participants) {
     let shuffled = [...pIds].sort(() => Math.random() - 0.5);
     let valid = pIds.every((id, i) => id !== shuffled[i]);
@@ -343,6 +351,7 @@
     }
   }
 
+  // --- ВОССТАНОВЛЕНИЕ ПРИ ЗАГРУЗКЕ ---
   function init() {
     const savedRoom = localStorage.getItem('santa_room_code');
     const savedToken = localStorage.getItem('santa_token');
