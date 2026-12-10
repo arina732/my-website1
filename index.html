@@ -140,7 +140,6 @@
 
 </div>
 
-<!-- Подключаем PeerJS для связи между устройствами -->
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <script>
 (() => {
@@ -167,7 +166,14 @@
     $(id).classList.remove('hidden');
   }
 
-  // --- ЛОГИКА ЖЕЛАНИЙ ---
+  // Генерация надежного кода комнаты
+  function generateCode() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+    return code;
+  }
+
   function addWishRow(text = '', link = '') {
     const container = $('wishesContainer');
     const div = document.createElement('div');
@@ -205,9 +211,23 @@
   }
 
   function createRoomConnection() {
-    roomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+    roomCode = generateCode();
     localStorage.setItem('santa_room_code', roomCode);
-    peer = new Peer('santa-room-' + roomCode);
+    
+    // Подключаем STUN-серверы Google для обхода блокировок
+    const peerOptions = {
+      config: {
+        'iceServers': [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' },
+          { urls: 'stun:stun3.l.google.com:19302' },
+          { urls: 'stun:stun4.l.google.com:19302' }
+        ]
+      }
+    };
+
+    peer = new Peer('santa-room-' + roomCode, peerOptions);
     
     peer.on('open', (id) => {
       $('displayRoomCode').textContent = roomCode;
@@ -232,7 +252,15 @@
     });
 
     peer.on('error', (err) => {
-      alert('Ошибка создания комнаты: ' + err.type + '. Попробуйте еще раз.');
+      let msg = 'Неизвестная ошибка';
+      if (err.type === 'network') msg = 'Проблема с интернетом. Проверьте соединение.';
+      if (err.type === 'server-error') msg = 'Сервер PeerJS временно недоступен. Попробуйте позже.';
+      if (err.type === 'peer-unavailable') msg = 'Этот код комнаты уже занят. Попробуйте создать еще раз.';
+      if (err.type === 'browser-incompatible') msg = 'Ваш браузер не поддерживает эту функцию.';
+      
+      alert('Ошибка создания комнаты:\n' + msg + '\n\nКод ошибки: ' + err.type + '\n\nЕсли ошибка повторяется, возможно, ваш провайдер блокирует P2P-соединения.');
+      $('btnSubmitDetails').textContent = 'Создать комнату';
+      $('btnSubmitDetails').disabled = false;
       location.reload();
     });
   }
@@ -281,7 +309,17 @@
   }
 
   function connectToHost() {
-    peer = new Peer();
+    const peerOptions = {
+      config: {
+        'iceServers': [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' }
+        ]
+      }
+    };
+    
+    peer = new Peer(null, peerOptions);
     peer.on('open', () => {
       const guestConn = peer.connect('santa-room-' + roomCode);
       
@@ -298,13 +336,19 @@
 
       guestConn.on('error', () => {
         alert('Не удалось подключиться. Возможно, организатор закрыл вкладку или код неверный.');
-        location.reload();
+        $('btnSubmitDetails').disabled = false;
+        $('btnSubmitDetails').textContent = 'Войти в комнату';
       });
     });
 
     peer.on('error', (err) => {
-      alert('Комната не найдена. Проверьте код!');
-      location.reload();
+      if (err.type === 'peer-unavailable') {
+        alert('Комната с таким кодом не найдена. Проверьте, правильно ли вы ввели код, и не закрыл ли организатор вкладку.');
+      } else {
+        alert('Ошибка сети: ' + err.type);
+      }
+      $('btnSubmitDetails').disabled = false;
+      $('btnSubmitDetails').textContent = 'Войти в комнату';
     });
   }
 
@@ -335,7 +379,6 @@
     $('btnSubmitDetails').textContent = 'Подключение...';
     $('btnSubmitDetails').disabled = true;
 
-    // СОХРАНЯЕМ В БРАУЗЕР
     localStorage.setItem('santa_name', myName);
     localStorage.setItem('santa_wishes', JSON.stringify(myWishes));
 
@@ -357,7 +400,6 @@
   });
 
   function showResult(receiverName, wishesArray) {
-    // СОХРАНЯЕМ РЕЗУЛЬТАТ В БРАУЗЕР
     localStorage.setItem('santa_result', JSON.stringify({ receiver: receiverName, wishes: wishesArray }));
     
     showScreen('resultScreen');
@@ -365,9 +407,7 @@
     const ul = $('resultWishlist');
     ul.innerHTML = wishesArray.map(w => {
       let html = `<li>${escapeHtml(w.text)}`;
-      if (w.link) {
-        html += `<a href="${escapeHtml(w.link)}" target="_blank">[Ссылка]</a>`;
-      }
+      if (w.link) html += `<a href="${escapeHtml(w.link)}" target="_blank">[Ссылка]</a>`;
       html += `</li>`;
       return html;
     }).join('');
@@ -384,9 +424,7 @@
     }
   }
 
-  // --- ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ (Восстановление данных) ---
   function init() {
-    // 1. Если есть сохраненный результат — сразу показываем его
     const savedResult = localStorage.getItem('santa_result');
     if (savedResult) {
       try {
@@ -399,11 +437,10 @@
           html += `</li>`;
           return html;
         }).join('');
-        return; // Останавливаем загрузку остальных экранов
+        return;
       } catch(e) { localStorage.removeItem('santa_result'); }
     }
 
-    // 2. Восстанавливаем имя и желания
     const savedName = localStorage.getItem('santa_name');
     if (savedName) $('inputName').value = savedName;
     
@@ -414,10 +451,9 @@
         wishes.forEach(w => addWishRow(w.text, w.link));
       } catch(e) { addWishRow(); }
     } else {
-      addWishRow(); // Добавляем пустую строку, если ничего нет
+      addWishRow();
     }
     
-    // 3. Восстанавливаем код комнаты, если это гость
     const savedRoom = localStorage.getItem('santa_room_code');
     const savedRole = localStorage.getItem('santa_role');
     if (savedRoom && savedRole === 'guest') {
