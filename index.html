@@ -6,7 +6,6 @@
 <title>🎅 Тайный Санта</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎅</text></svg>">
 <style>
-  /* ВАШ ДИЗАЙН (я его полностью сохранил) */
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { min-height: 100vh; font-family: "Segoe UI", Arial, sans-serif; color: #f0f8ff; position: relative; overflow-x: hidden; }
   body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at top, #0d3b66 0%, #061826 60%, #030a12 100%); z-index: -3; }
@@ -45,7 +44,6 @@
   button:active { transform: scale(0.98); }
   button:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
   button.small { padding: 8px 14px; font-size: 13px; }
-  button.danger { background: rgba(255, 61, 109, 0.15); border: 1px solid rgba(255, 61, 109, 0.4); color: #ff8aa8; box-shadow: none; }
   button.secondary { background: rgba(77, 208, 255, 0.15); border: 1px solid rgba(77, 208, 255, 0.4); color: #7dd3fc; box-shadow: none; }
 
   .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-top: 10px; }
@@ -91,13 +89,13 @@
 
   <!-- ЭКРАН 1: НАСТРОЙКА ИГРЫ (для организатора) -->
   <div id="setupScreen">
-    <p class="subtitle">Создайте игру и раздайте ссылки друзьям</p>
+    <p class="subtitle">Добавьте всех участников, а затем раздайте им персональные ссылки</p>
     
     <div class="card">
       <h2>👥 Добавить участника</h2>
-      <p class="hint">Введите имя друга и его пожелания (через запятую или с новой строки).</p>
+      <p class="hint">Введите имя друга и его пожелания к подарку.</p>
       <input type="text" id="nameInput" placeholder="Имя (например, Арина)" maxlength="60" autocomplete="off">
-      <input type="text" id="wishlistInput" placeholder="Пожелания (например: Книга, Наушники, Кружка)" maxlength="200" autocomplete="off">
+      <input type="text" id="wishlistInput" placeholder="Пожелания (например: книга, наушники)" maxlength="200" autocomplete="off">
       <button id="addParticipantBtn" style="width: 100%;">Добавить участника</button>
       <div class="msg" id="setupMsg"></div>
     </div>
@@ -113,12 +111,12 @@
 
   <!-- ЭКРАН 2: РЕЗУЛЬТАТЫ ЖЕРЕБЬЕВКИ (для организатора) -->
   <div id="resultsScreen" class="hidden">
-    <p class="subtitle">Жеребьёвка проведена! Отправьте каждому его персональную ссылку.</p>
+    <p class="subtitle">Жеребьёвка проведена! Скопируйте и отправьте каждому его ссылку.</p>
     
     <div class="card">
       <h2>🔗 Ссылки для участников</h2>
       <div id="linksContainer"></div>
-      <button id="restartBtn" class="secondary" style="width: 100%; margin-top: 15px;">Создать новую игру</button>
+      <button id="restartBtn" class="secondary" style="width: 100%; margin-top: 15px;">Начать заново</button>
     </div>
   </div>
 
@@ -144,7 +142,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
 
-  // --- ДЕКОР ---
+  // Декор
   const bulbs = $('bulbs');
   for (let i = 0; i < 20; i++) { const b = document.createElement('div'); b.className = 'bulb'; bulbs.appendChild(b); }
   const snow = $('snow'); const flakes = ['❄', '❅', '❆', '✻', '✼', '❉'];
@@ -156,8 +154,7 @@
   }
   const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 
-  // --- ЛОГИКА ---
-  let participants = []; // { name, wishlist: [] }
+  let participants = [];
 
   // Проверяем, есть ли данные в ссылке (режим игрока)
   const params = new URLSearchParams(window.location.search);
@@ -179,9 +176,9 @@
       }
       fireConfetti();
     } catch (e) {
-      alert('Ссылка повреждена или недействительна.');
+      alert('Ссылка повреждена или скопирована не полностью.');
     }
-    return; // Дальше код для организатора не выполняем
+    return; 
   }
 
   // --- РЕЖИМ ОРГАНИЗАТОРА ---
@@ -234,7 +231,6 @@
     let shuffled = [];
     let valid = false;
 
-    // Алгоритм перемешивания (никто не получает сам себя)
     while (!valid) {
       shuffled = [...names].sort(() => Math.random() - 0.5);
       valid = names.every((name, i) => name !== shuffled[i]);
@@ -244,7 +240,6 @@
     $('resultsScreen').classList.remove('hidden');
     fireConfetti();
 
-    // Генерируем ссылки
     const linksDiv = $('linksContainer');
     linksDiv.innerHTML = '';
     const baseUrl = window.location.origin + window.location.pathname;
@@ -254,7 +249,6 @@
       const receiverObj = participants.find(p => p.name === receiverName);
       
       const data = { receiver: receiverName, wishlist: receiverObj.wishlist };
-      // Кодируем данные в безопасную Base64 строку для ссылки
       const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
       const url = `${baseUrl}?gift=${encoded}`;
 
@@ -270,7 +264,7 @@
   });
 
   $('restartBtn').addEventListener('click', () => {
-    if(confirm('Начать заново? Все текущие участники удалятся.')) {
+    if(confirm('Начать заново?')) {
       participants = [];
       renderParticipants();
       $('resultsScreen').classList.add('hidden');
