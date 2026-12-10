@@ -3,365 +3,81 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎅 Тайный Санта — Комната</title>
+<title>🎅 Тайный Санта</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎅</text></svg>">
 <style>
+  /* ВАШ ДИЗАЙН (я его полностью сохранил) */
   * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  html, body {
-    min-height: 100vh;
-    font-family: "Segoe UI", Arial, sans-serif;
-    color: #f0f8ff;
-    position: relative;
-    overflow-x: hidden;
-  }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: radial-gradient(ellipse at top, #0d3b66 0%, #061826 60%, #030a12 100%);
-    z-index: -3;
-  }
-
+  html, body { min-height: 100vh; font-family: "Segoe UI", Arial, sans-serif; color: #f0f8ff; position: relative; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse at top, #0d3b66 0%, #061826 60%, #030a12 100%); z-index: -3; }
   body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      radial-gradient(1.5px 1.5px at 15% 10%, #fff, transparent),
-      radial-gradient(1px 1px at 42% 8%, #fff, transparent),
-      radial-gradient(1.5px 1.5px at 68% 15%, #fff, transparent),
-      radial-gradient(1px 1px at 88% 5%, #fff, transparent),
-      radial-gradient(1px 1px at 25% 22%, #fff, transparent),
-      radial-gradient(1.5px 1.5px at 55% 18%, #fff, transparent),
-      radial-gradient(1px 1px at 78% 25%, #fff, transparent),
-      radial-gradient(1px 1px at 33% 35%, #fff, transparent),
-      radial-gradient(1.5px 1.5px at 92% 30%, #fff, transparent);
-    opacity: 0.6;
-    animation: twinkle 4s ease-in-out infinite;
-    z-index: -2;
+    content: ''; position: fixed; inset: 0;
+    background-image: radial-gradient(1.5px 1.5px at 15% 10%, #fff, transparent), radial-gradient(1px 1px at 42% 8%, #fff, transparent), radial-gradient(1.5px 1.5px at 68% 15%, #fff, transparent), radial-gradient(1px 1px at 88% 5%, #fff, transparent), radial-gradient(1px 1px at 25% 22%, #fff, transparent), radial-gradient(1.5px 1.5px at 55% 18%, #fff, transparent), radial-gradient(1px 1px at 78% 25%, #fff, transparent), radial-gradient(1px 1px at 33% 35%, #fff, transparent), radial-gradient(1.5px 1.5px at 92% 30%, #fff, transparent);
+    opacity: 0.6; animation: twinkle 4s ease-in-out infinite; z-index: -2;
   }
-  @keyframes twinkle {
-    0%, 100% { opacity: 0.4; }
-    50% { opacity: 0.9; }
-  }
-
-  .snowdrift {
-    position: fixed; bottom: 0; left: 0; right: 0; height: 120px;
-    background:
-      radial-gradient(ellipse 60% 100% at 20% 100%, #e8f4ff 0%, transparent 70%),
-      radial-gradient(ellipse 70% 100% at 60% 100%, #d4e8f5 0%, transparent 75%),
-      radial-gradient(ellipse 50% 100% at 85% 100%, #e8f4ff 0%, transparent 65%),
-      linear-gradient(to top, rgba(232,244,255,0.5) 0%, transparent 100%);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  .garland {
-    position: fixed; top: 0; left: 0; right: 0; height: 8px;
-    z-index: 5; pointer-events: none;
-  }
-  .garland::before {
-    content: '';
-    position: absolute; top: 0; left: 0; right: 0; height: 3px;
-    background: #1a4a2e;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.5);
-  }
-  .bulbs {
-    position: fixed; top: 3px; left: 0; right: 0;
-    display: flex; justify-content: space-around;
-    z-index: 6; pointer-events: none;
-  }
-  .bulb {
-    width: 12px; height: 16px;
-    border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
-    animation: glow 1.5s ease-in-out infinite;
-    position: relative; top: 2px;
-  }
-  .bulb::before {
-    content: '';
-    position: absolute; top: -4px; left: 50%;
-    transform: translateX(-50%);
-    width: 4px; height: 4px; background: #666; border-radius: 50%;
-  }
+  @keyframes twinkle { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.9; } }
+  .snowdrift { position: fixed; bottom: 0; left: 0; right: 0; height: 120px; background: radial-gradient(ellipse 60% 100% at 20% 100%, #e8f4ff 0%, transparent 70%), radial-gradient(ellipse 70% 100% at 60% 100%, #d4e8f5 0%, transparent 75%), radial-gradient(ellipse 50% 100% at 85% 100%, #e8f4ff 0%, transparent 65%), linear-gradient(to top, rgba(232,244,255,0.5) 0%, transparent 100%); pointer-events: none; z-index: 0; }
+  .garland { position: fixed; top: 0; left: 0; right: 0; height: 8px; z-index: 5; pointer-events: none; }
+  .garland::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #1a4a2e; box-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+  .bulbs { position: fixed; top: 3px; left: 0; right: 0; display: flex; justify-content: space-around; z-index: 6; pointer-events: none; }
+  .bulb { width: 12px; height: 16px; border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%; animation: glow 1.5s ease-in-out infinite; position: relative; top: 2px; }
+  .bulb::before { content: ''; position: absolute; top: -4px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; background: #666; border-radius: 50%; }
   .bulb:nth-child(3n+1) { background: #ff3d6d; box-shadow: 0 0 12px 2px #ff3d6d; }
   .bulb:nth-child(3n+2) { background: #ffb84a; box-shadow: 0 0 12px 2px #ffb84a; animation-delay: 0.5s; }
   .bulb:nth-child(3n)   { background: #4dd0ff; box-shadow: 0 0 12px 2px #4dd0ff; animation-delay: 1s; }
-  @keyframes glow {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
-  }
+  @keyframes glow { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .snowflake { position: absolute; top: -20px; color: #fff; opacity: 0.8; animation: fall linear infinite; text-shadow: 0 0 6px rgba(255,255,255,0.8); user-select: none; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
 
-  #snow {
-    position: fixed; inset: 0;
-    pointer-events: none; z-index: 1; overflow: hidden;
-  }
-  .snowflake {
-    position: absolute; top: -20px;
-    color: #fff; opacity: 0.8;
-    animation: fall linear infinite;
-    text-shadow: 0 0 6px rgba(255,255,255,0.8);
-    user-select: none;
-  }
-  @keyframes fall {
-    to { transform: translateY(110vh) rotate(360deg); }
-  }
-
-  .container {
-    max-width: 620px; margin: 0 auto;
-    padding: 60px 24px 140px;
-    position: relative; z-index: 2;
-  }
-
-  h1 {
-    text-align: center; font-size: 34px; margin-bottom: 8px;
-    background: linear-gradient(90deg, #ff5c8a, #ffb84a, #4dd0ff);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    background-clip: text;
-    filter: drop-shadow(0 2px 12px rgba(255,92,138,0.4));
-  }
-  .subtitle {
-    text-align: center; color: #8ca6b8; font-size: 14px; margin-bottom: 24px;
-  }
-
-  .card {
-    background: rgba(13, 40, 62, 0.7);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(120, 200, 255, 0.2);
-    border-radius: 18px;
-    padding: 24px;
-    margin-bottom: 20px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-  }
+  .container { max-width: 620px; margin: 0 auto; padding: 60px 24px 140px; position: relative; z-index: 2; }
+  h1 { text-align: center; font-size: 34px; margin-bottom: 8px; background: linear-gradient(90deg, #ff5c8a, #ffb84a, #4dd0ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; filter: drop-shadow(0 2px 12px rgba(255,92,138,0.4)); }
+  .subtitle { text-align: center; color: #8ca6b8; font-size: 14px; margin-bottom: 24px; }
+  
+  .card { background: rgba(13, 40, 62, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(120, 200, 255, 0.2); border-radius: 18px; padding: 24px; margin-bottom: 20px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); }
   .card h2 { font-size: 17px; margin-bottom: 12px; color: #7dd3fc; }
-
-  input[type="text"] {
-    width: 100%;
-    background: rgba(13, 40, 62, 0.6);
-    border: 1px solid rgba(120, 200, 255, 0.3);
-    border-radius: 8px;
-    padding: 12px 14px;
-    color: #f0f8ff;
-    font-size: 15px;
-    outline: none;
-    font-family: inherit;
-    transition: border 0.2s, box-shadow 0.2s;
-  }
-  input[type="text"]:focus {
-    border-color: #4dd0ff;
-    box-shadow: 0 0 0 3px rgba(77, 208, 255, 0.15);
-  }
-
-  button {
-    background: linear-gradient(135deg, #ff3d6d, #ff9c4a);
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 12px 22px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform 0.1s, opacity 0.2s, box-shadow 0.2s;
-    box-shadow: 0 4px 16px rgba(255, 61, 109, 0.3);
-  }
+  
+  input[type="text"] { width: 100%; background: rgba(13, 40, 62, 0.6); border: 1px solid rgba(120, 200, 255, 0.3); border-radius: 8px; padding: 12px 14px; color: #f0f8ff; font-size: 15px; outline: none; font-family: inherit; transition: border 0.2s, box-shadow 0.2s; margin-bottom: 10px; }
+  input[type="text"]:focus { border-color: #4dd0ff; box-shadow: 0 0 0 3px rgba(77, 208, 255, 0.15); }
+  
+  button { background: linear-gradient(135deg, #ff3d6d, #ff9c4a); color: white; border: none; border-radius: 8px; padding: 12px 22px; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 0.1s, opacity 0.2s, box-shadow 0.2s; box-shadow: 0 4px 16px rgba(255, 61, 109, 0.3); }
   button:hover { opacity: 0.95; }
   button:active { transform: scale(0.98); }
   button:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
   button.small { padding: 8px 14px; font-size: 13px; }
-  button.danger {
-    background: rgba(255, 61, 109, 0.15);
-    border: 1px solid rgba(255, 61, 109, 0.4);
-    color: #ff8aa8;
-    box-shadow: none;
-  }
-  button.secondary {
-    background: rgba(77, 208, 255, 0.15);
-    border: 1px solid rgba(77, 208, 255, 0.4);
-    color: #7dd3fc;
-    box-shadow: none;
-  }
+  button.danger { background: rgba(255, 61, 109, 0.15); border: 1px solid rgba(255, 61, 109, 0.4); color: #ff8aa8; box-shadow: none; }
+  button.secondary { background: rgba(77, 208, 255, 0.15); border: 1px solid rgba(77, 208, 255, 0.4); color: #7dd3fc; box-shadow: none; }
 
-  .actions { display: flex; gap: 10px; margin-top: 14px; }
-  .actions button { flex: 1; }
-
-  .msg {
-    padding: 10px 14px;
-    border-radius: 8px;
-    font-size: 13px;
-    margin-top: 10px;
-  }
+  .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-top: 10px; }
   .msg.error { background: rgba(255,60,60,0.15); color: #ffb0b0; border: 1px solid rgba(255,60,60,0.3); }
   .msg.ok { background: rgba(60,255,120,0.12); color: #b0ffc8; border: 1px solid rgba(60,255,120,0.3); }
   .msg:empty { display: none; }
 
-  .hint {
-    font-size: 13px;
-    color: #a8c4d6;
-    line-height: 1.6;
-    padding: 10px 14px;
-    background: rgba(13, 59, 102, 0.4);
-    border-radius: 10px;
-    margin-bottom: 12px;
-  }
-
+  .hint { font-size: 13px; color: #a8c4d6; line-height: 1.6; padding: 10px 14px; background: rgba(13, 59, 102, 0.4); border-radius: 10px; margin-bottom: 12px; }
   .hidden { display: none !important; }
-  .error-box {
-    padding: 14px;
-    background: rgba(255,60,60,0.15);
-    color: #ffb0b0;
-    border: 1px solid rgba(255,60,60,0.3);
-    border-radius: 10px;
-    text-align: center;
-    margin-bottom: 20px;
-  }
 
-  .waiting-badge {
-    text-align: center;
-    padding: 18px;
-    margin-top: 14px;
-    background: rgba(77, 208, 255, 0.08);
-    border-radius: 12px;
-    border: 1px dashed rgba(77, 208, 255, 0.3);
-    color: #8ca6b8;
-    font-size: 14px;
-    line-height: 1.6;
-  }
-  .waiting-badge b { color: #7dd3fc; }
-
-  .wishlist-label {
-    font-size: 13px;
-    color: #a8c4d6;
-    display: block;
-    margin-bottom: 10px;
-  }
-  .wishlist-input-row {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-  .wishlist-input-row input {
-    flex: 1;
-    margin-bottom: 0;
-  }
-  .wishlist-input-row button {
-    padding: 12px 18px;
-    white-space: nowrap;
-  }
-  .wishlist-items {
-    list-style: none;
-    margin-bottom: 12px;
-  }
-  .wishlist-items li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
-    background: rgba(13, 40, 62, 0.6);
-    border: 1px solid rgba(120, 200, 255, 0.15);
-    border-radius: 10px;
-    margin-bottom: 6px;
-    font-size: 14px;
-    animation: slideIn 0.3s ease-out;
-    gap: 8px;
-  }
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateX(-10px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
+  .wishlist-items { list-style: none; margin-bottom: 12px; }
+  .wishlist-items li { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: rgba(13, 40, 62, 0.6); border: 1px solid rgba(120, 200, 255, 0.15); border-radius: 10px; margin-bottom: 6px; font-size: 14px; animation: slideIn 0.3s ease-out; gap: 8px; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
   .wishlist-items li span { flex: 1; word-break: break-word; }
-  .wishlist-items li button.remove {
-    background: rgba(255, 61, 109, 0.15);
-    border: 1px solid rgba(255, 61, 109, 0.4);
-    color: #ff8aa8;
-    padding: 4px 10px;
-    font-size: 12px;
-    border-radius: 6px;
-    box-shadow: none;
-    flex-shrink: 0;
-  }
-  .wishlist-empty {
-    color: #56708a;
-    font-style: italic;
-    font-size: 13px;
-    text-align: center;
-    padding: 12px;
-  }
+  .wishlist-items li button.remove { background: rgba(255, 61, 109, 0.15); border: 1px solid rgba(255, 61, 109, 0.4); color: #ff8aa8; padding: 4px 10px; font-size: 12px; border-radius: 6px; box-shadow: none; flex-shrink: 0; }
 
-  .assignment-card {
-    text-align: center;
-    padding: 26px;
-    margin-top: 12px;
-    background: linear-gradient(135deg, rgba(255,61,109,0.15), rgba(255,156,74,0.1));
-    border-radius: 18px;
-    border: 2px solid rgba(255,61,109,0.4);
-    animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  @keyframes slideUp {
-    from { opacity: 0; transform: translateY(30px) scale(0.95); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
+  .assignment-card { text-align: center; padding: 26px; margin-top: 12px; background: linear-gradient(135deg, rgba(255,61,109,0.15), rgba(255,156,74,0.1)); border-radius: 18px; border: 2px solid rgba(255,61,109,0.4); animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(30px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
   .assignment-emoji { font-size: 64px; margin-bottom: 14px; }
   .assignment-label { color: #a8c4d6; font-size: 14px; margin-bottom: 8px; }
-  .assignment-receiver {
-    font-size: 38px;
-    font-weight: 800;
-    margin-bottom: 22px;
-    background: linear-gradient(90deg, #ff3d6d, #ffb84a);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    word-break: break-word;
-    filter: drop-shadow(0 2px 8px rgba(255,61,109,0.4));
-  }
-  .wishlist-result-box {
-    text-align: left;
-    padding: 16px;
-    background: rgba(13, 40, 62, 0.6);
-    border-radius: 12px;
-    border: 1px solid rgba(120, 200, 255, 0.2);
-  }
-  .wishlist-result-box h3 {
-    font-size: 13px;
-    color: #7dd3fc;
-    margin-bottom: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-  .wishlist-result-box ul {
-    list-style: none;
-    padding: 0;
-  }
-  .wishlist-result-box li {
-    padding: 8px 0;
-    font-size: 15px;
-    line-height: 1.5;
-    color: #f0f8ff;
-    border-bottom: 1px solid rgba(120, 200, 255, 0.1);
-  }
+  .assignment-receiver { font-size: 38px; font-weight: 800; margin-bottom: 22px; background: linear-gradient(90deg, #ff3d6d, #ffb84a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; word-break: break-word; filter: drop-shadow(0 2px 8px rgba(255,61,109,0.4)); }
+  .wishlist-result-box { text-align: left; padding: 16px; background: rgba(13, 40, 62, 0.6); border-radius: 12px; border: 1px solid rgba(120, 200, 255, 0.2); }
+  .wishlist-result-box h3 { font-size: 13px; color: #7dd3fc; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .wishlist-result-box ul { list-style: none; padding: 0; }
+  .wishlist-result-box li { padding: 8px 0; font-size: 15px; line-height: 1.5; color: #f0f8ff; border-bottom: 1px solid rgba(120, 200, 255, 0.1); }
   .wishlist-result-box li:last-child { border-bottom: none; }
-  .wishlist-result-box li::before {
-    content: '🎁 ';
-    margin-right: 4px;
-  }
-  .wishlist-result-empty {
-    color: #56708a;
-    font-style: italic;
-    font-size: 14px;
-  }
-  .wishlist-result-empty::before { content: '' !important; }
+  .wishlist-result-box li::before { content: '🎁 '; margin-right: 4px; }
 
-  .confetti {
-    position: fixed;
-    top: -10px;
-    font-size: 24px;
-    animation: confettiFall 3s linear forwards;
-    pointer-events: none;
-    z-index: 100;
-  }
-  @keyframes confettiFall {
-    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
-  }
+  .copy-box { display: flex; gap: 8px; margin-bottom: 10px; background: rgba(13,40,62,0.8); padding: 12px; border-radius: 8px; border: 1px solid rgba(120,200,255,0.2); align-items: center; }
+  .copy-box input { margin: 0; flex: 1; font-size: 12px; padding: 8px; }
+  .confetti { position: fixed; top: -10px; font-size: 24px; animation: confettiFall 3s linear forwards; pointer-events: none; z-index: 100; }
+  @keyframes confettiFall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
 </style>
 </head>
 <body>
@@ -372,61 +88,54 @@
 
 <div class="container">
   <h1>🎅 Тайный Санта</h1>
-  <p class="subtitle">Комната: <b id="roomCode" style="color:#7dd3fc;">—</b></p>
 
-  <div class="error-box hidden" id="errorBox"></div>
+  <!-- ЭКРАН 1: НАСТРОЙКА ИГРЫ (для организатора) -->
+  <div id="setupScreen">
+    <p class="subtitle">Создайте игру и раздайте ссылки друзьям</p>
+    
+    <div class="card">
+      <h2>👥 Добавить участника</h2>
+      <p class="hint">Введите имя друга и его пожелания (через запятую или с новой строки).</p>
+      <input type="text" id="nameInput" placeholder="Имя (например, Арина)" maxlength="60" autocomplete="off">
+      <input type="text" id="wishlistInput" placeholder="Пожелания (например: Книга, Наушники, Кружка)" maxlength="200" autocomplete="off">
+      <button id="addParticipantBtn" style="width: 100%;">Добавить участника</button>
+      <div class="msg" id="setupMsg"></div>
+    </div>
 
-  <div class="card hidden" id="joinCard">
-    <h2>👋 Присоединиться к игре</h2>
-    <p class="hint">Введите своё имя. Потом добавите желания к подарку.</p>
-    <input type="text" id="nameInput" placeholder="Ваше имя" maxlength="60" autocomplete="off">
-    <div class="actions"><button id="joinBtn" style="flex:1;">Войти</button></div>
-    <div class="msg" id="joinMsg"></div>
+    <div class="card">
+      <h2>📋 Список участников (<span id="countSpan">0</span>)</h2>
+      <ul class="wishlist-items" id="participantsList">
+         <li style="justify-content: center; color: #56708a; font-style: italic;">Пока никого нет</li>
+      </ul>
+      <button id="drawBtn" style="width: 100%;" disabled>🎲 Провести жеребьёвку</button>
+    </div>
   </div>
 
-  <div class="card hidden" id="statusCard">
-    <h2>✅ Вы в комнате</h2>
-    <p style="color:#a8c4d6;font-size:14px;margin-bottom:12px;">
-      Ваше имя: <b id="myName" style="color:#7dd3fc;"></b>
+  <!-- ЭКРАН 2: РЕЗУЛЬТАТЫ ЖЕРЕБЬЕВКИ (для организатора) -->
+  <div id="resultsScreen" class="hidden">
+    <p class="subtitle">Жеребьёвка проведена! Отправьте каждому его персональную ссылку.</p>
+    
+    <div class="card">
+      <h2>🔗 Ссылки для участников</h2>
+      <div id="linksContainer"></div>
+      <button id="restartBtn" class="secondary" style="width: 100%; margin-top: 15px;">Создать новую игру</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 3: КАРТОЧКА УЧАСТНИКА (открывается по ссылке) -->
+  <div id="playerScreen" class="hidden">
+    <div class="assignment-card">
+      <div class="assignment-emoji">🎁</div>
+      <div class="assignment-label">Вы дарите подарок для:</div>
+      <div class="assignment-receiver" id="assignmentReceiver"></div>
+      <div class="wishlist-result-box">
+        <h3>📝 Пожелания получателя</h3>
+        <ul id="assignmentWishlist"></ul>
+      </div>
+    </div>
+    <p class="hint" style="text-align:center;margin-top:16px;">
+      🤫 Только не проболтайся — это же тайный Санта!
     </p>
-    <div class="actions" style="margin-bottom:12px;">
-      <button class="small danger" id="logoutBtn" style="flex:1;">🚪 Выйти / сменить участника</button>
-    </div>
-
-    <div id="wishlistSection">
-      <label class="wishlist-label">🎁 Ваши пожелания к подарку</label>
-      <p style="font-size:12px;color:#8ca6b8;margin-bottom:10px;">
-        💡 Введите желание и нажмите <b>Enter</b> или <b>+ Добавить</b>, чтобы оно попало в список
-      </p>
-      <div class="wishlist-input-row">
-        <input type="text" id="wishlistInput" placeholder="Добавьте желание..." maxlength="200" autocomplete="off">
-        <button id="addWishlistBtn">+ Добавить</button>
-      </div>
-      <ul class="wishlist-items" id="wishlistItems"></ul>
-      <div class="actions">
-        <button class="small" id="saveWishlistBtn" style="flex:1;">💾 Сохранить пожелания</button>
-      </div>
-      <div class="msg" id="wishlistMsg"></div>
-    </div>
-
-    <div class="waiting-badge" id="waitingBox">
-      ⏳ Ждём остальных участников. Как только все сохранят желания — жеребьёвка проведётся автоматически.
-    </div>
-
-    <div class="hidden" id="assignmentBox">
-      <div class="assignment-card">
-        <div class="assignment-emoji">🎁</div>
-        <div class="assignment-label">Вы дарите подарок для:</div>
-        <div class="assignment-receiver" id="assignmentReceiver"></div>
-        <div class="wishlist-result-box">
-          <h3>📝 Пожелания получателя</h3>
-          <ul id="assignmentWishlist"></ul>
-        </div>
-      </div>
-      <p class="hint" style="text-align:center;margin-top:16px;">
-        🤫 Только не проболтайся — это же тайный Санта!
-      </p>
-    </div>
   </div>
 </div>
 
@@ -434,264 +143,144 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const params = new URLSearchParams(location.search);
-  const code = (params.get('code') || '').toUpperCase();
-  if (!code) { location.href = '/'; return; }
 
-  const tokenKey = `santa_token_${code}`;
-  const nameKey  = `santa_name_${code}`;
-  // sessionStorage — свой у каждой вкладки, не мешает другим окнам
-  let myToken = sessionStorage.getItem(tokenKey) || '';
-  let myName  = sessionStorage.getItem(nameKey) || '';
-
-  let wishlistItems = [];
-  let wishlistLoaded = false;
-  let lastDrawnState = false;
-  let lastShownAssignment = '';
-  let lastWaitingText = '';
-
-  $('roomCode').textContent = code;
-
-  // Гирлянда
+  // --- ДЕКОР ---
   const bulbs = $('bulbs');
-  for (let i = 0; i < 20; i++) {
-    const b = document.createElement('div');
-    b.className = 'bulb';
-    bulbs.appendChild(b);
-  }
-
-  // Снежинки
-  const snow = $('snow');
-  const flakes = ['❄', '❅', '❆', '✻', '✼', '❉'];
+  for (let i = 0; i < 20; i++) { const b = document.createElement('div'); b.className = 'bulb'; bulbs.appendChild(b); }
+  const snow = $('snow'); const flakes = ['❄', '❅', '❆', '✻', '✼', '❉'];
   for (let i = 0; i < 45; i++) {
-    const f = document.createElement('div');
-    f.className = 'snowflake';
-    f.textContent = flakes[Math.floor(Math.random() * flakes.length)];
-    f.style.left = Math.random() * 100 + 'vw';
-    f.style.fontSize = (8 + Math.random() * 14) + 'px';
-    f.style.opacity = (0.3 + Math.random() * 0.6).toFixed(2);
-    f.style.animationDuration = (6 + Math.random() * 10) + 's';
-    f.style.animationDelay = (Math.random() * 8) + 's';
-    snow.appendChild(f);
+    const f = document.createElement('div'); f.className = 'snowflake'; f.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+    f.style.left = Math.random() * 100 + 'vw'; f.style.fontSize = (8 + Math.random() * 14) + 'px';
+    f.style.opacity = (0.3 + Math.random() * 0.6).toFixed(2); f.style.animationDuration = (6 + Math.random() * 10) + 's';
+    f.style.animationDelay = (Math.random() * 8) + 's'; snow.appendChild(f);
+  }
+  const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+
+  // --- ЛОГИКА ---
+  let participants = []; // { name, wishlist: [] }
+
+  // Проверяем, есть ли данные в ссылке (режим игрока)
+  const params = new URLSearchParams(window.location.search);
+  const payload = params.get('gift');
+  
+  if (payload) {
+    try {
+      const decoded = JSON.parse(decodeURIComponent(escape(atob(payload))));
+      $('setupScreen').classList.add('hidden');
+      $('resultsScreen').classList.add('hidden');
+      $('playerScreen').classList.remove('hidden');
+      
+      $('assignmentReceiver').textContent = decoded.receiver;
+      const ul = $('assignmentWishlist');
+      if (decoded.wishlist && decoded.wishlist.length) {
+        ul.innerHTML = decoded.wishlist.map(w => `<li>${escapeHtml(w)}</li>`).join('');
+      } else {
+        ul.innerHTML = '<li style="color:#56708a;font-style:italic;">Пожелания не указаны</li>';
+      }
+      fireConfetti();
+    } catch (e) {
+      alert('Ссылка повреждена или недействительна.');
+    }
+    return; // Дальше код для организатора не выполняем
   }
 
-  const escapeHtml = s => String(s).replace(/[&<>"']/g, c =>
-    ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-
-  function showError(msg) {
-    const el = $('errorBox');
-    if (!msg) { el.classList.add('hidden'); return; }
-    el.textContent = msg;
-    el.classList.remove('hidden');
-  }
-
-  async function api(path, options = {}) {
-    const r = await fetch(path, {
-      ...options,
-      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
-    });
-    const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
-    return data;
-  }
-
-  // ============ СПИСОК ЖЕЛАНИЙ ============
-  function renderWishlistItems() {
-    const ul = $('wishlistItems');
-    if (!wishlistItems.length) {
-      ul.innerHTML = '<div class="wishlist-empty">Пока нет желаний — добавьте первое</div>';
+  // --- РЕЖИМ ОРГАНИЗАТОРА ---
+  function renderParticipants() {
+    $('countSpan').textContent = participants.length;
+    const ul = $('participantsList');
+    if (!participants.length) {
+      ul.innerHTML = '<li style="justify-content: center; color: #56708a; font-style: italic;">Пока никого нет</li>';
+      $('drawBtn').disabled = true;
       return;
     }
-    ul.innerHTML = wishlistItems.map((w, i) => `
+    ul.innerHTML = participants.map((p, i) => `
       <li>
-        <span>${escapeHtml(w)}</span>
+        <div><b>${escapeHtml(p.name)}</b><br><small style="color:#8ca6b8">${p.wishlist.map(escapeHtml).join(', ')}</small></div>
         <button class="remove" data-index="${i}">✕</button>
       </li>
     `).join('');
     ul.querySelectorAll('[data-index]').forEach(btn => {
       btn.addEventListener('click', () => {
-        wishlistItems.splice(parseInt(btn.dataset.index), 1);
-        renderWishlistItems();
+        participants.splice(parseInt(btn.dataset.index), 1);
+        renderParticipants();
       });
     });
+    $('drawBtn').disabled = participants.length < 3;
   }
 
-  function addWishlist() {
-    const input = $('wishlistInput');
-    const v = input.value.trim();
-    if (!v) return;
-    if (wishlistItems.length >= 20) {
-      showError('Максимум 20 желаний');
-      return;
-    }
-    if (wishlistItems.some(x => x.toLowerCase() === v.toLowerCase())) {
-      showError('Такое желание уже есть');
-      return;
-    }
-    wishlistItems.push(v);
-    input.value = '';
-    input.focus();
-    renderWishlistItems();
-  }
-
-  // ============ РЕЗУЛЬТАТ ============
-  async function loadAssignment() {
-    try {
-      const a = await api(`/api/rooms/${code}/my-assignment?token=${encodeURIComponent(myToken)}`);
-      if (a.receiver !== lastShownAssignment) {
-        lastShownAssignment = a.receiver;
-        $('assignmentReceiver').textContent = a.receiver;
-
-        const list = a.receiverWishlist || [];
-        const ul = $('assignmentWishlist');
-        if (list.length) {
-          ul.innerHTML = list.map(w => `<li>${escapeHtml(w)}</li>`).join('');
-        } else {
-          ul.innerHTML = '<li class="wishlist-result-empty">(Пожелания не указаны — придётся угадывать)</li>';
-        }
-        fireConfetti();
-      }
-    } catch (e) {
-      showError(e.message);
-    }
-  }
-
-  function renderJoin() {
-    $('joinCard').classList.remove('hidden');
-    $('statusCard').classList.add('hidden');
-    $('nameInput').focus();
-  }
-
-  async function renderParticipant(name, drawn, roomData) {
-    $('joinCard').classList.add('hidden');
-    $('statusCard').classList.remove('hidden');
-    $('myName').textContent = name;
-
-    if (drawn) {
-      $('waitingBox').classList.add('hidden');
-      $('wishlistSection').classList.add('hidden');
-      $('assignmentBox').classList.remove('hidden');
-      if (!lastDrawnState) {
-        await loadAssignment();
-      }
-      lastDrawnState = true;
-    } else {
-      lastDrawnState = false;
-      lastShownAssignment = '';
-      $('assignmentBox').classList.add('hidden');
-      $('waitingBox').classList.remove('hidden');
-      $('wishlistSection').classList.remove('hidden');
-
-      // Счётчик "Готово: X из Y"
-      if (roomData && roomData.participants) {
-        const ready = roomData.participants.filter(p => p.wishlistSaved).length;
-        const total = roomData.participants.length;
-        const text =
-          `⏳ <b>Готово: ${ready} из ${total}</b><br>` +
-          `Как только все добавят желания — жеребьёвка проведётся автоматически.`;
-        if (text !== lastWaitingText) {
-          lastWaitingText = text;
-          $('waitingBox').innerHTML = text;
-        }
-      }
-
-      if (!wishlistLoaded) {
-        wishlistLoaded = true;
-        try {
-          const me = await api(`/api/rooms/${code}/me?token=${encodeURIComponent(myToken)}`);
-          wishlistItems = Array.isArray(me.wishlist) ? me.wishlist : [];
-          renderWishlistItems();
-        } catch {
-          renderWishlistItems();
-        }
-      }
-    }
-  }
-
-  async function refresh() {
-    try {
-      const room = await api(`/api/rooms/${code}`);
-      if (myToken) {
-        await renderParticipant(myName || '…', room.drawn, room);
-      } else {
-        renderJoin();
-      }
-      showError('');
-    } catch (e) {
-      showError(e.message);
-      if (e.message.includes('не найдена')) setTimeout(() => location.href = '/', 2500);
-    }
-  }
-
-  // ============ ОБРАБОТЧИКИ ============
-  $('joinBtn').addEventListener('click', async () => {
+  $('addParticipantBtn').addEventListener('click', () => {
     const name = $('nameInput').value.trim();
-    if (!name) return;
-    try {
-      const res = await api(`/api/rooms/${code}/join`, {
-        method: 'POST',
-        body: JSON.stringify({ name })
-      });
-      myToken = res.token;
-      myName  = res.name;
-      sessionStorage.setItem(tokenKey, myToken);
-      sessionStorage.setItem(nameKey, myName);
-      $('joinMsg').textContent = '';
-      await refresh();
-    } catch (e) {
-      $('joinMsg').textContent = e.message;
-      $('joinMsg').className = 'msg error';
-    }
-  });
+    const wlText = $('wishlistInput').value.trim();
+    const msg = $('setupMsg');
 
-  $('nameInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); $('joinBtn').click(); }
-  });
-
-  $('logoutBtn').addEventListener('click', () => {
-    if (!confirm('Выйти из комнаты? При следующем входе сможете ввести другое имя.')) return;
-    sessionStorage.removeItem(tokenKey);
-    sessionStorage.removeItem(nameKey);
-    location.href = '/';
-  });
-
-  $('addWishlistBtn').addEventListener('click', addWishlist);
-  $('wishlistInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); addWishlist(); }
-  });
-
-  // СОХРАНЕНИЕ — подхватывает текст из поля, даже если не нажали "+"
-  $('saveWishlistBtn').addEventListener('click', async () => {
-    const pending = $('wishlistInput').value.trim();
-    if (pending && !wishlistItems.some(x => x.toLowerCase() === pending.toLowerCase())) {
-      wishlistItems.push(pending);
-      $('wishlistInput').value = '';
-      renderWishlistItems();
+    if (!name) { msg.textContent = 'Введите имя!'; msg.className = 'msg error'; return; }
+    if (participants.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+      msg.textContent = 'Участник с таким именем уже есть!'; msg.className = 'msg error'; return;
     }
 
-    if (!wishlistItems.length) {
-      showError('Введите желание в поле и нажмите "+ Добавить" (или "Сохранить").');
-      $('wishlistInput').focus();
-      return;
+    const wishlist = wlText ? wlText.split(',').map(x => x.trim()).filter(x => x) : [];
+    participants.push({ name, wishlist });
+    
+    $('nameInput').value = ''; $('wishlistInput').value = ''; $('nameInput').focus();
+    msg.textContent = 'Участник добавлен!'; msg.className = 'msg ok';
+    setTimeout(() => msg.textContent = '', 2000);
+    renderParticipants();
+  });
+
+  $('drawBtn').addEventListener('click', () => {
+    if (participants.length < 3) return;
+
+    const names = participants.map(p => p.name);
+    let shuffled = [];
+    let valid = false;
+
+    // Алгоритм перемешивания (никто не получает сам себя)
+    while (!valid) {
+      shuffled = [...names].sort(() => Math.random() - 0.5);
+      valid = names.every((name, i) => name !== shuffled[i]);
     }
-    try {
-      await api(`/api/rooms/${code}/wishlist?token=${encodeURIComponent(myToken)}`, {
-        method: 'POST',
-        body: JSON.stringify({ items: wishlistItems })
-      });
-      $('wishlistMsg').textContent = `✅ Сохранено желаний: ${wishlistItems.length}`;
-      $('wishlistMsg').className = 'msg ok';
-      setTimeout(() => { $('wishlistMsg').textContent = ''; $('wishlistMsg').className = 'msg'; }, 2500);
-      await refresh();
-    } catch (e) {
-      $('wishlistMsg').textContent = e.message;
-      $('wishlistMsg').className = 'msg error';
+
+    $('setupScreen').classList.add('hidden');
+    $('resultsScreen').classList.remove('hidden');
+    fireConfetti();
+
+    // Генерируем ссылки
+    const linksDiv = $('linksContainer');
+    linksDiv.innerHTML = '';
+    const baseUrl = window.location.origin + window.location.pathname;
+
+    participants.forEach((giver, i) => {
+      const receiverName = shuffled[i];
+      const receiverObj = participants.find(p => p.name === receiverName);
+      
+      const data = { receiver: receiverName, wishlist: receiverObj.wishlist };
+      // Кодируем данные в безопасную Base64 строку для ссылки
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+      const url = `${baseUrl}?gift=${encoded}`;
+
+      const html = `
+        <div class="copy-box">
+          <span style="min-width: 80px; font-weight:bold; color:#7dd3fc;">${escapeHtml(giver.name)}:</span>
+          <input type="text" readonly value="${url}" onclick="this.select()">
+          <button class="small secondary" onclick="navigator.clipboard.writeText('${url}'); this.textContent='✅'; setTimeout(()=>this.textContent='Копировать', 2000)">Копировать</button>
+        </div>
+      `;
+      linksDiv.insertAdjacentHTML('beforeend', html);
+    });
+  });
+
+  $('restartBtn').addEventListener('click', () => {
+    if(confirm('Начать заново? Все текущие участники удалятся.')) {
+      participants = [];
+      renderParticipants();
+      $('resultsScreen').classList.add('hidden');
+      $('setupScreen').classList.remove('hidden');
     }
   });
 
   function fireConfetti() {
     const emojis = ['🎉', '🎁', '❤️', '✨', '🎄', '⭐', '❄️', '🔔'];
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 40; i++) {
       const el = document.createElement('div');
       el.className = 'confetti';
       el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
@@ -702,9 +291,6 @@
       setTimeout(() => el.remove(), 4000);
     }
   }
-
-  refresh();
-  setInterval(refresh, 2000);
 })();
 </script>
 </body>
