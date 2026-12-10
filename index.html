@@ -46,6 +46,7 @@
   
   .msg { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-top: 10px; text-align: center; }
   .msg.error { background: rgba(255,60,60,0.15); color: #ffb0b0; border: 1px solid rgba(255,60,60,0.3); }
+  .msg.ok { background: rgba(60,255,120,0.12); color: #b0ffc8; border: 1px solid rgba(60,255,120,0.3); }
   .hidden { display: none !important; }
   
   .room-code-box { text-align: center; font-size: 36px; font-weight: bold; letter-spacing: 5px; color: #ffb84a; margin: 20px 0; padding: 15px; background: rgba(255, 184, 74, 0.1); border: 2px dashed #ffb84a; border-radius: 12px; }
@@ -97,7 +98,7 @@
     <p class="subtitle" id="detailsSubtitle">Введите свои данные</p>
     <div class="card">
       <input type="text" id="inputName" placeholder="Ваше имя" maxlength="60">
-      <p class="hint" style="margin-bottom: 8px;">Ваши желания (можно добавить ссылку на товар):</p>
+      <p class="hint" style="margin-bottom: 8px; color: #a8c4d6; font-size: 13px;">Ваши желания (можно добавить ссылку):</p>
       <div id="wishesContainer"></div>
       <button type="button" id="btnAddWish" class="secondary small" style="width: auto; margin-bottom: 15px;">+ Добавить желание</button>
       <button id="btnSubmitDetails" style="margin-top: 10px;">Продолжить</button>
@@ -109,18 +110,18 @@
     <p class="subtitle">Отправьте этот код друзьям:</p>
     <div class="room-code-box" id="displayRoomCode">------</div>
     <div class="card">
-      <h2>👥 Участники (<span id="hostCount">1</span>)</h2>
+      <h2>👥 Участники (<span id="hostCount">0</span>)</h2>
       <ul class="player-list" id="hostPlayerList"></ul>
-      <p class="hint" style="text-align:center; margin-bottom:15px;">Не закрывайте эту вкладку, пока все не получат результаты!</p>
-      <button id="btnDraw">🎲 Провести жеребьевку</button>
+      <p class="hint" style="text-align:center; margin-bottom:15px;">Жеребьевка начнется автоматически, когда все сохранят желания.</p>
+      <button id="btnDraw">🎲 Провести жеребьевку вручную</button>
     </div>
   </div>
 
   <div id="guestScreen" class="hidden">
     <div class="card" style="text-align: center;">
       <h2>⏳ Вы в комнате!</h2>
-      <p style="margin-bottom: 20px;">Ждем, когда организатор начнет жеребьевку...</p>
-      <div class="msg ok" style="background: rgba(60,255,120,0.12); color: #b0ffc8; border: 1px solid rgba(60,255,120,0.3);">Организатор скоро всё запустит</div>
+      <p style="margin-bottom: 20px;">Ждем, когда все участники добавят желания...</p>
+      <div class="msg ok" style="background: rgba(60,255,120,0.12); color: #b0ffc8; border: 1px solid rgba(60,255,120,0.3);">Жеребьевка произойдет автоматически</div>
     </div>
   </div>
 
@@ -137,41 +138,46 @@
     <button id="btnRestart" class="secondary" style="margin-top: 20px;">Сыграть еще раз</button>
     <p class="hint" style="text-align:center;margin-top:16px;">🤫 Только не проболтайся!</p>
   </div>
-
 </div>
 
-<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
 <script>
 (() => {
   'use strict';
-  const $ = id => document.getElementById(id);
 
-  // Декор
+  const firebaseConfig = {
+    apiKey: "AIzaSyAMMmaF98HEmEut1c7jlLCk1YuHOYxSx2V",
+    authDomain: "santa-game-6cabc.firebaseapp.com",
+    databaseURL: "https://santa-game-6cabc-default-rtdb.firebaseio.com",
+    projectId: "santa-game-6cabc",
+    storageBucket: "santa-game-6cabc.firebasestorage.app",
+    messagingSenderId: "378901083651",
+    appId: "1:378901083651:web:005440c3144cb6d8978036",
+    measurementId: "G-FY44TPRQN6"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  const $ = id => document.getElementById(id);
+  
+  let currentRoomCode = '';
+  let myToken = '';
+  let myName = '';
+  let myWishes = [];
+  let roomListener = null;
+
   const bulbs = $('bulbs'); for (let i = 0; i < 20; i++) { const b = document.createElement('div'); b.className = 'bulb'; bulbs.appendChild(b); }
   const snow = $('snow'); const flakes = ['❄', '❅', '❆', '✻', '✼', '❉'];
   for (let i = 0; i < 45; i++) { const f = document.createElement('div'); f.className = 'snowflake'; f.textContent = flakes[Math.floor(Math.random() * flakes.length)]; f.style.left = Math.random() * 100 + 'vw'; f.style.fontSize = (8 + Math.random() * 14) + 'px'; f.style.opacity = (0.3 + Math.random() * 0.6).toFixed(2); f.style.animationDuration = (6 + Math.random() * 10) + 's'; f.style.animationDelay = (Math.random() * 8) + 's'; snow.appendChild(f); }
   
   const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-  
-  let peer = null;
-  let isHost = false;
-  let myName = '';
-  let myWishes = [];
-  let roomCode = '';
-  let connections = {};
-  let participants = {};
 
   function showScreen(id) {
     ['startScreen', 'detailsScreen', 'hostScreen', 'guestScreen', 'resultScreen'].forEach(s => $(s).classList.add('hidden'));
     $(id).classList.remove('hidden');
-  }
-
-  // Генерация надежного кода комнаты
-  function generateCode() {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ23456789';
-    let code = '';
-    for (let i = 0; i < 6; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
-    return code;
   }
 
   function addWishRow(text = '', link = '') {
@@ -180,7 +186,7 @@
     div.className = 'wish-row';
     div.innerHTML = `
       <input type="text" class="wish-text" placeholder="Что подарить?" value="${escapeHtml(text)}">
-      <input type="text" class="wish-link" placeholder="Ссылка" value="${escapeHtml(link)}">
+      <input type="text" class="wish-link" placeholder="Ссылка (необяз.)" value="${escapeHtml(link)}">
       <button type="button" class="remove-wish">✕</button>
     `;
     div.querySelector('.remove-wish').onclick = () => div.remove();
@@ -201,84 +207,108 @@
     return wishes;
   }
 
-  // --- ЛОГИКА ХОСТА ---
-  function startAsHost() {
-    isHost = true;
-    showScreen('detailsScreen');
+  $('btnCreateRoom').addEventListener('click', () => {
+    currentRoomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+    myToken = 'host_' + Math.random().toString(36).substring(2, 9);
+    localStorage.setItem('santa_role', 'host');
+    localStorage.setItem('santa_room_code', currentRoomCode);
+    localStorage.setItem('santa_token', myToken);
+    
     $('detailsSubtitle').textContent = 'Вы создаете комнату. Введите свои данные:';
-    $('btnSubmitDetails').textContent = 'Создать комнату';
-    $('btnSubmitDetails').disabled = false;
-  }
+    showScreen('detailsScreen');
+  });
 
-  function createRoomConnection() {
-    roomCode = generateCode();
-    localStorage.setItem('santa_room_code', roomCode);
+  $('btnJoinRoom').addEventListener('click', () => {
+    const code = $('inputJoinCode').value.trim().toUpperCase();
+    if (code.length < 4) return alert('Введите корректный код!');
+    currentRoomCode = code;
+    myToken = 'user_' + Math.random().toString(36).substring(2, 9);
+    localStorage.setItem('santa_role', 'guest');
+    localStorage.setItem('santa_room_code', currentRoomCode);
+    localStorage.setItem('santa_token', myToken);
     
-    // Подключаем STUN-серверы Google для обхода блокировок
-    const peerOptions = {
-      config: {
-        'iceServers': [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' },
-          { urls: 'stun:stun3.l.google.com:19302' },
-          { urls: 'stun:stun4.l.google.com:19302' }
-        ]
+    $('detailsSubtitle').textContent = `Вход в комнату ${currentRoomCode}. Введите данные:`;
+    showScreen('detailsScreen');
+  });
+
+  $('btnSubmitDetails').addEventListener('click', () => {
+    myName = $('inputName').value.trim();
+    myWishes = getWishesFromDOM();
+    const err = $('detailsError');
+
+    if (myName.length < 2) { err.textContent = 'Слишком короткое имя!'; err.classList.remove('hidden'); return; }
+    if (myWishes.length === 0) { err.textContent = 'Добавьте хотя бы одно желание!'; err.classList.remove('hidden'); return; }
+    err.classList.add('hidden');
+
+    localStorage.setItem('santa_name', myName);
+    localStorage.setItem('santa_wishes', JSON.stringify(myWishes));
+
+    db.ref('rooms/' + currentRoomCode + '/participants/' + myToken).set({
+      name: myName,
+      wishes: myWishes,
+      saved: true
+    }).then(() => {
+      if (localStorage.getItem('santa_role') === 'host') {
+        $('displayRoomCode').textContent = currentRoomCode;
+        showScreen('hostScreen');
+      } else {
+        showScreen('guestScreen');
       }
-    };
+      listenToRoom();
+    }).catch(e => alert('Ошибка базы данных: ' + e.message));
+  });
 
-    peer = new Peer('santa-room-' + roomCode, peerOptions);
+  function listenToRoom() {
+    if (roomListener) db.ref('rooms/' + currentRoomCode).off('value', roomListener);
     
-    peer.on('open', (id) => {
-      $('displayRoomCode').textContent = roomCode;
-      participants[id] = { name: myName, wishes: myWishes };
-      updateHostList();
-      showScreen('hostScreen');
-    });
+    roomListener = db.ref('rooms/' + currentRoomCode).on('value', snapshot => {
+      const room = snapshot.val();
+      if (!room) return;
 
-    peer.on('connection', (conn) => {
-      connections[conn.peer] = conn;
-      conn.on('data', (data) => {
-        if (data.type === 'join') {
-          participants[conn.peer] = { name: data.name, wishes: data.wishes };
-          updateHostList();
+      const participants = room.participants || {};
+      const pIds = Object.keys(participants);
+      const pValues = Object.values(participants);
+
+      if (localStorage.getItem('santa_role') === 'host' && !room.drawn) {
+        $('hostCount').textContent = pValues.length;
+        $('hostPlayerList').innerHTML = pValues.map(p => `<li>${escapeHtml(p.name)} <span style="color:#4dd0ff;">✓</span></li>`).join('');
+        $('btnDraw').disabled = pValues.length < 3;
+      }
+
+      if (!room.drawn && pValues.length >= 3 && pValues.every(p => p.saved)) {
+        performDraw(pIds, participants);
+      }
+
+      if (room.drawn) {
+        const myAssignment = room.assignments[myToken];
+        if (myAssignment) {
+          showScreen('resultScreen');
+          $('resultReceiver').textContent = myAssignment.receiver;
+          $('resultWishlist').innerHTML = myAssignment.wishes.map(w => {
+            let html = `<li>${escapeHtml(w.text)}`;
+            if (w.link) html += `<a href="${escapeHtml(w.link)}" target="_blank">[Ссылка]</a>`;
+            return html + `</li>`;
+          }).join('');
+          if (!window.confettiFired) { fireConfetti(); window.confettiFired = true; }
         }
-      });
-      conn.on('close', () => {
-        delete participants[conn.peer];
-        delete connections[conn.peer];
-        updateHostList();
-      });
+      }
     });
-
-    peer.on('error', (err) => {
-      let msg = 'Неизвестная ошибка';
-      if (err.type === 'network') msg = 'Проблема с интернетом. Проверьте соединение.';
-      if (err.type === 'server-error') msg = 'Сервер PeerJS временно недоступен. Попробуйте позже.';
-      if (err.type === 'peer-unavailable') msg = 'Этот код комнаты уже занят. Попробуйте создать еще раз.';
-      if (err.type === 'browser-incompatible') msg = 'Ваш браузер не поддерживает эту функцию.';
-      
-      alert('Ошибка создания комнаты:\n' + msg + '\n\nКод ошибки: ' + err.type + '\n\nЕсли ошибка повторяется, возможно, ваш провайдер блокирует P2P-соединения.');
-      $('btnSubmitDetails').textContent = 'Создать комнату';
-      $('btnSubmitDetails').disabled = false;
-      location.reload();
-    });
-  }
-
-  function updateHostList() {
-    const list = $('hostPlayerList');
-    list.innerHTML = '';
-    const values = Object.values(participants);
-    $('hostCount').textContent = values.length;
-    
-    values.forEach(p => {
-      list.innerHTML += `<li><span>${escapeHtml(p.name)}</span> <span style="color:#4dd0ff;">✓</span></li>`;
-    });
-    $('btnDraw').disabled = values.length < 3;
   }
 
   $('btnDraw').addEventListener('click', () => {
-    const pIds = Object.keys(participants);
+    db.ref('rooms/' + currentRoomCode + '/participants').once('value', snap => {
+      const parts = snap.val();
+      if (!parts) return;
+      const pIds = Object.keys(parts);
+      if (pIds.length < 3) return alert('Нужно минимум 3 участника!');
+      
+      const updates = {};
+      pIds.forEach(id => { updates['rooms/' + currentRoomCode + '/participants/' + id + '/saved'] = true; });
+      db.ref().update(updates);
+    });
+  });
+
+  function performDraw(pIds, participants) {
     let shuffled = [...pIds].sort(() => Math.random() - 0.5);
     let valid = pIds.every((id, i) => id !== shuffled[i]);
     while(!valid) {
@@ -286,133 +316,22 @@
       valid = pIds.every((id, i) => id !== shuffled[i]);
     }
 
+    const assignments = {};
     pIds.forEach((giverId, i) => {
       const receiver = participants[shuffled[i]];
-      const resultData = { receiver: receiver.name, wishes: receiver.wishes };
-
-      if (giverId === peer.id) {
-        showResult(receiver.name, receiver.wishes);
-      } else if (connections[giverId]) {
-        connections[giverId].send({ type: 'result', data: resultData });
-      }
+      assignments[giverId] = { receiver: receiver.name, wishes: receiver.wishes };
     });
-  });
 
-  // --- ЛОГИКА ГОСТЯ ---
-  function joinRoom(code) {
-    isHost = false;
-    roomCode = code.toUpperCase();
-    showScreen('detailsScreen');
-    $('detailsSubtitle').textContent = `Вы входите в комнату ${roomCode}. Введите данные:`;
-    $('btnSubmitDetails').textContent = 'Войти в комнату';
-    $('btnSubmitDetails').disabled = false;
+    db.ref('rooms/' + currentRoomCode).update({ drawn: true, assignments: assignments });
   }
-
-  function connectToHost() {
-    const peerOptions = {
-      config: {
-        'iceServers': [
-          { urls: 'stun:stun.l.google.com:19302' },
-          { urls: 'stun:stun1.l.google.com:19302' },
-          { urls: 'stun:stun2.l.google.com:19302' }
-        ]
-      }
-    };
-    
-    peer = new Peer(null, peerOptions);
-    peer.on('open', () => {
-      const guestConn = peer.connect('santa-room-' + roomCode);
-      
-      guestConn.on('open', () => {
-        guestConn.send({ type: 'join', name: myName, wishes: myWishes });
-        showScreen('guestScreen');
-      });
-
-      guestConn.on('data', (data) => {
-        if (data.type === 'result') {
-          showResult(data.data.receiver, data.data.wishes);
-        }
-      });
-
-      guestConn.on('error', () => {
-        alert('Не удалось подключиться. Возможно, организатор закрыл вкладку или код неверный.');
-        $('btnSubmitDetails').disabled = false;
-        $('btnSubmitDetails').textContent = 'Войти в комнату';
-      });
-    });
-
-    peer.on('error', (err) => {
-      if (err.type === 'peer-unavailable') {
-        alert('Комната с таким кодом не найдена. Проверьте, правильно ли вы ввели код, и не закрыл ли организатор вкладку.');
-      } else {
-        alert('Ошибка сети: ' + err.type);
-      }
-      $('btnSubmitDetails').disabled = false;
-      $('btnSubmitDetails').textContent = 'Войти в комнату';
-    });
-  }
-
-  // --- ОБЩИЕ ОБРАБОТЧИКИ ---
-  $('btnCreateRoom').addEventListener('click', () => {
-    localStorage.removeItem('santa_result');
-    startAsHost();
-  });
-  
-  $('btnJoinRoom').addEventListener('click', () => {
-    const code = $('inputJoinCode').value.trim().toUpperCase();
-    if (code.length < 4) return alert('Введите корректный код комнаты!');
-    localStorage.removeItem('santa_result');
-    joinRoom(code);
-  });
-
-  $('btnAddWish').addEventListener('click', () => addWishRow());
-
-  $('btnSubmitDetails').addEventListener('click', () => {
-    myName = $('inputName').value.trim();
-    myWishes = getWishesFromDOM();
-    const err = $('detailsError');
-
-    if (myName.length < 2) { err.textContent = 'Имя слишком короткое!'; err.classList.remove('hidden'); return; }
-    if (myWishes.length === 0) { err.textContent = 'Добавьте хотя бы одно желание!'; err.classList.remove('hidden'); return; }
-    
-    err.classList.add('hidden');
-    $('btnSubmitDetails').textContent = 'Подключение...';
-    $('btnSubmitDetails').disabled = true;
-
-    localStorage.setItem('santa_name', myName);
-    localStorage.setItem('santa_wishes', JSON.stringify(myWishes));
-
-    if (isHost) {
-      localStorage.setItem('santa_role', 'host');
-      createRoomConnection();
-    } else {
-      localStorage.setItem('santa_role', 'guest');
-      localStorage.setItem('santa_room_code', roomCode);
-      connectToHost();
-    }
-  });
 
   $('btnRestart').addEventListener('click', () => {
-    localStorage.removeItem('santa_result');
     localStorage.removeItem('santa_role');
     localStorage.removeItem('santa_room_code');
+    localStorage.removeItem('santa_token');
+    localStorage.removeItem('santa_result');
     location.reload();
   });
-
-  function showResult(receiverName, wishesArray) {
-    localStorage.setItem('santa_result', JSON.stringify({ receiver: receiverName, wishes: wishesArray }));
-    
-    showScreen('resultScreen');
-    $('resultReceiver').textContent = receiverName;
-    const ul = $('resultWishlist');
-    ul.innerHTML = wishesArray.map(w => {
-      let html = `<li>${escapeHtml(w.text)}`;
-      if (w.link) html += `<a href="${escapeHtml(w.link)}" target="_blank">[Ссылка]</a>`;
-      html += `</li>`;
-      return html;
-    }).join('');
-    fireConfetti();
-  }
 
   function fireConfetti() {
     const emojis = ['🎉', '🎁', '❤️', '✨', '🎄', '⭐', '❄️', '🔔'];
@@ -425,39 +344,33 @@
   }
 
   function init() {
-    const savedResult = localStorage.getItem('santa_result');
-    if (savedResult) {
-      try {
-        const data = JSON.parse(savedResult);
-        showScreen('resultScreen');
-        $('resultReceiver').textContent = data.receiver;
-        $('resultWishlist').innerHTML = data.wishes.map(w => {
-          let html = `<li>${escapeHtml(w.text)}`;
-          if (w.link) html += `<a href="${escapeHtml(w.link)}" target="_blank">[Ссылка]</a>`;
-          html += `</li>`;
-          return html;
-        }).join('');
-        return;
-      } catch(e) { localStorage.removeItem('santa_result'); }
-    }
-
+    const savedRoom = localStorage.getItem('santa_room_code');
+    const savedToken = localStorage.getItem('santa_token');
     const savedName = localStorage.getItem('santa_name');
-    if (savedName) $('inputName').value = savedName;
-    
     const savedWishes = localStorage.getItem('santa_wishes');
+    const savedRole = localStorage.getItem('santa_role');
+
+    if (savedName) $('inputName').value = savedName;
     if (savedWishes) {
-      try {
-        const wishes = JSON.parse(savedWishes);
-        wishes.forEach(w => addWishRow(w.text, w.link));
-      } catch(e) { addWishRow(); }
+      try { JSON.parse(savedWishes).forEach(w => addWishRow(w.text, w.link)); } catch(e) { addWishRow(); }
     } else {
       addWishRow();
     }
-    
-    const savedRoom = localStorage.getItem('santa_room_code');
-    const savedRole = localStorage.getItem('santa_role');
-    if (savedRoom && savedRole === 'guest') {
-      $('inputJoinCode').value = savedRoom;
+
+    if (savedRoom && savedToken) {
+      currentRoomCode = savedRoom;
+      myToken = savedToken;
+      myName = savedName;
+      db.ref('rooms/' + currentRoomCode).once('value', snap => {
+        const room = snap.val();
+        if (room && room.drawn) {
+          listenToRoom();
+        } else if (room) {
+          if (savedRole === 'host') { $('displayRoomCode').textContent = currentRoomCode; showScreen('hostScreen'); }
+          else { showScreen('guestScreen'); }
+          listenToRoom();
+        }
+      });
     }
   }
 
